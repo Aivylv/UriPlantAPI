@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Key - UriPlant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen font-sans">
+  <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-emerald-500/30">
+    <div class="text-center mb-6">
+      <h1 class="text-3xl font-bold text-emerald-400">🌿 UriPlant</h1>
+      <p class="text-slate-400 text-sm mt-2">Berikut adalah API Key Anda. Simpan atau salin untuk digunakan.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="text-slate-300 text-sm">
+        <p>Anda telah login sebagai: <span class="font-semibold text-white" id="username">-</span></p>
+      </div>
+      <div>
+        <label class="text-slate-300 text-sm">API Key Anda</label>
+        <input type="text" id="displayApiKey" class="w-full mt-1 p-3 bg-slate-700 text-yellow-400 font-mono rounded-lg" readonly />
+      </div>
+      <div class="flex gap-3">
+        <button id="copyBtn" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg">Salin API Key</button>
+        <button id="goSearchBtn" class="flex-1 bg-slate-600 text-white font-bold py-3 rounded-lg cursor-not-allowed opacity-50" disabled>Pergi ke Halaman Pencarian</button>
+      </div>
+      <p id="info" class="text-sm text-slate-400"></p>
+      <button id="logoutBtn" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 rounded-lg">Keluar</button>
+    </div>
+  </div>
+
+  <script>
+    const loginToken = localStorage.getItem('apiKey');
+    const uname = localStorage.getItem('username');
+    if (!loginToken) {
+      window.location.href = '/login.html';
+    }
+    document.getElementById('username').textContent = uname || '-';
+    const displayKey = document.getElementById('displayApiKey');
+    displayKey.value = loginToken;
+
+    const goBtn = document.getElementById('goSearchBtn');
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(displayKey.value);
+        const info = document.getElementById('info');
+        info.textContent = 'API Key disalin. Klik tombol untuk menuju halaman pencarian.';
+        goBtn.disabled = false;
+        goBtn.classList.remove('cursor-not-allowed', 'opacity-50', 'bg-slate-600');
+        goBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+      } catch {
+        document.getElementById('info').textContent = 'Gagal menyalin API Key.';
+      }
+    });
+
+    goBtn.addEventListener('click', () => {
+      // Jangan menyimpan searchApiKey. Biarkan user input manual di halaman pencarian.
+      window.location.href = '/client.html';
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+  </script>
+</body>
+</html>
